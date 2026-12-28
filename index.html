@@ -102,3 +102,540 @@
     </script>
 </body>
 </html>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-Hant"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;AvianDex - 寶可夢風格鳥類圖鑑&lt;/title&gt;
+  &lt;style&gt;
+    :root {
+      --dex-red: #dc0a2d;
+      --dex-dark-red: #9b0620;
+      --screen-bg: #232b2b;
+      --screen-green: #51ad60;
+      --card-bg: #f8fafc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    /* 圖鑑主外殼 */
+    .pokedex-shell {
+      width: 100%;
+      max-width: 1000px;
+      background: var(--dex-red);
+      border-radius: 24px;
+      border: 4px solid var(--dex-dark-red);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 4px 10px rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+    }
+
+    /* 頂部感應燈列 */
+    .dex-header {
+      padding: 18px 24px;
+      background: linear-gradient(180deg, #ef193c 0%, var(--dex-red) 100%);
+      border-bottom: 4px solid var(--dex-dark-red);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .sensor-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .big-lens {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7 60%, #0369a1);
+      border: 4px solid #f8fafc;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    }
+
+    .mini-leds {
+      display: flex;
+      gap: 6px;
+      align-self: flex-start;
+    }
+
+    .led {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.3);
+    }
+    .led.red { background: #ff5959; }
+    .led.yellow { background: #facc15; }
+    .led.green { background: #4ade80; }
+
+    .dex-title {
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 0 var(--dex-dark-red);
+    }
+
+    /* 主內容雙欄區 */
+    .dex-body {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 20px;
+      padding: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .dex-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 左側：螢幕與列表 */
+    .left-panel, .right-panel {
+      background: #dedede;
+      border-radius: 16px;
+      padding: 16px;
+      border: 3px solid #94a3b8;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-input, .type-select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .search-input:focus, .type-select:focus {
+      border-color: #0284c7;
+    }
+
+    .bird-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .bird-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .bird-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .bird-card.active {
+      border-color: var(--dex-red);
+      background: #fff1f2;
+    }
+
+    .bird-no {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .bird-emoji {
+      font-size: 2.5rem;
+      margin: 6px 0;
+    }
+
+    .bird-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* 右側：圖鑑詳細螢幕 */
+    .detail-screen {
+      background: var(--screen-bg);
+      color: #f1f5f9;
+      border-radius: 12px;
+      padding: 20px;
+      border: 4px solid #475569;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 10px;
+    }
+
+    .detail-title h2 {
+      font-size: 1.4rem;
+      color: #fff;
+    }
+
+    .detail-sci {
+      font-size: 0.85rem;
+      font-style: italic;
+      color: #94a3b8;
+    }
+
+    .cry-btn {
+      background: var(--screen-green);
+      color: #052e16;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+
+    .cry-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .sprite-box {
+      background: radial-gradient(circle, #334155 0%, #1e293b 100%);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      font-size: 4.5rem;
+      border: 2px solid #475569;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .type-raptor { background: #dc2626; }
+    .type-water { background: #0284c7; }
+    .type-songbird { background: #16a34a; }
+    .type-nocturnal { background: #7c3aed; }
+    .type-flightless { background: #d97706; }
+
+    .dex-entry {
+      background: #1e293b;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      border-left: 4px solid #38bdf8;
+    }
+
+    .stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 70px 36px 1fr;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .stat-bar-bg {
+      background: #334155;
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      background: #38bdf8;
+      border-radius: 5px;
+      transition: width 0.3s ease;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="pokedex-shell"&gt;
+    &lt;header class="dex-header"&gt;
+      &lt;div class="sensor-group"&gt;
+        &lt;div class="big-lens"&gt;&lt;/div&gt;
+        &lt;div class="mini-leds"&gt;
+          &lt;span class="led red"&gt;&lt;/span&gt;
+          &lt;span class="led yellow"&gt;&lt;/span&gt;
+          &lt;span class="led green"&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;h1 class="dex-title"&gt;AvianDex 鳥類圖鑑&lt;/h1&gt;
+      &lt;/div&gt;
+    &lt;/header&gt;
+
+    &lt;main class="dex-body"&gt;
+      &lt;!-- 左側圖鑑清單 --&gt;
+      &lt;section class="left-panel"&gt;
+        &lt;div class="controls"&gt;
+          &lt;input type="text" id="searchInput" class="search-input" placeholder="搜尋鳥類名稱或編號..." /&gt;
+          &lt;select id="typeFilter" class="type-select"&gt;
+            &lt;option value="all"&gt;全部屬性&lt;/option&gt;
+            &lt;option value="raptor"&gt;猛禽系&lt;/option&gt;
+            &lt;option value="water"&gt;水鳥系&lt;/option&gt;
+            &lt;option value="songbird"&gt;鳴禽系&lt;/option&gt;
+            &lt;option value="nocturnal"&gt;夜行系&lt;/option&gt;
+            &lt;option value="flightless"&gt;陸行系&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+        &lt;div id="birdGrid" class="bird-grid"&gt;&lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;!-- 右側詳細資訊螢幕 --&gt;
+      &lt;section class="right-panel"&gt;
+        &lt;div id="detailScreen" class="detail-screen"&gt;&lt;/div&gt;
+      &lt;/section&gt;
+    &lt;/main&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    const birdsData = [
+      {
+        id: "001",
+        name: "遊隼",
+        sciName: "Falco peregrinus",
+        emoji: "🦅",
+        types: [{ key: "raptor", label: "猛禽" }],
+        habitat: "懸崖、都市高樓、海岸",
+        desc: "地球上俯衝速度最快的生物，獵食時俯衝時速可超過 320 公里，擁有極為銳利的動態視力。",
+        cryText: "遊隼，猛禽系鳥類。俯衝速度極快，擅長高空鎖定獵物。",
+        stats: { speed: 100, sight: 95, stealth: 65, agility: 92 }
+      },
+      {
+        id: "002",
+        name: "普通翠鳥",
+        sciName: "Alcedo atthis",
+        emoji: "🐦",
+        types: [
+          { key: "water", label: "水鳥" },
+          { key: "raptor", label: "猛禽" }
+        ],
+        habitat: "清澈溪流、湖泊、濕地",
+        desc: "擁有寶石般亮藍色羽毛與橙色腹部，常靜立於水邊枝頭，發現小魚後如箭矢般潛入水中捕食。",
+        cryText: "普通翠鳥，水鳥系。常在水面低空疾飛並發出清脆的鳴叫。",
+        stats: { speed: 82, sight: 90, stealth: 75, agility: 88 }
+      },
+      {
+        id: "003",
+        name: "雕鴞",
+        sciName: "Bubo bubo",
+        emoji: "🦉",
+        types: [
+          { key: "nocturnal", label: "夜行" },
+          { key: "raptor", label: "猛禽" }
+        ],
+        habitat: "針葉林、岩壁、荒野",
+        desc: "體型龐大的夜行性猛禽，頭頂有醒目的耳羽簇。羽毛邊緣呈鋸齒狀，飛行時幾乎不會發出任何聲音。",
+        cryText: "雕鴞，夜行與猛禽系。能在完全黑暗中無聲無息地接近目標。",
+        stats: { speed: 68, sight: 98, stealth: 100, agility: 74 }
+      },
+      {
+        id: "004",
+        name: "台灣藍鵲",
+        sciName: "Urocissa caerulea",
+        emoji: "🦚",
+        types: [{ key: "songbird", label: "鳴禽" }],
+        habitat: "中低海拔闊葉林",
+        desc: "全身披著豔麗的深藍色羽毛，搭配鮮紅色的嘴喙與雙腳，具有強烈的群體護巢行為。",
+        cryText: "台灣藍鵲，鳴禽系。擁有修長尾羽與鮮明紅喙的森林鳥類。",
+        stats: { speed: 72, sight: 80, stealth: 55, agility: 85 }
+      },
+      {
+        id: "005",
+        name: "國王企鵝",
+        sciName: "Aptenodytes patagonicus",
+        emoji: "🐧",
+        types: [
+          { key: "water", label: "水鳥" },
+          { key: "flightless", label: "陸行" }
+        ],
+        habitat: "亞南極島嶼、海洋",
+        desc: "雖然失去了飛行能力，但在水中卻是頂尖的游泳健將，能潛入超過 300 公尺深的海域捕食。",
+        cryText: "國王企鵝，水鳥與陸行系。擅長深海潛水與長途海洋遷徙。",
+        stats: { speed: 78, sight: 75, stealth: 60, agility: 84 }
+      },
+      {
+        id: "006",
+        name: "綠繡眼",
+        sciName: "Zosterops simplex",
+        emoji: "🐤",
+        types: [{ key: "songbird", label: "鳴禽" }],
+        habitat: "公園、果園、樹林",
+        desc: "體型嬌小活潑，眼周有一圈顯著的白色絨毛。喜歡成群在花叢間穿梭吸食花蜜與捕食小蟲。",
+        cryText: "綠繡眼，鳴禽系。性格活潑，常成群發出清脆悅耳的叫聲。",
+        stats: { speed: 74, sight: 76, stealth: 70, agility: 96 }
+      }
+    ];
+
+    let selectedId = birdsData[0].id;
+
+    const birdGrid = document.getElementById("birdGrid");
+    const detailScreen = document.getElementById("detailScreen");
+    const searchInput = document.getElementById("searchInput");
+    const typeFilter = document.getElementById("typeFilter");
+
+    // 語音圖鑑播報
+    function speakDexEntry(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("您的瀏覽器不支援語音播報功能。");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "zh-TW";
+      utterance.rate = 1.05;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 渲染詳細螢幕
+    function renderDetail(bird) {
+      const badgesHtml = bird.types
+        .map((t) =&gt; &lt;span class="badge type-${t.key}"&gt;${t.label}&lt;/span&gt;)
+        .join("");
+
+      const statItems = [
+        { label: "飛行速度", val: bird.stats.speed },
+        { label: "動態視力", val: bird.stats.sight },
+        { label: "隱蔽潛行", val: bird.stats.stealth },
+        { label: "空中靈活", val: bird.stats.agility }
+      ];
+
+      const statsHtml = statItems
+        .map(
+          (s) =&gt; `
+          &lt;div class="stat-row"&gt;
+            &lt;span&gt;${s.label}&lt;/span&gt;
+            &lt;strong&gt;${s.val}&lt;/strong&gt;
+            &lt;div class="stat-bar-bg"&gt;
+              &lt;div class="stat-bar-fill" style="width: ${s.val}%"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        `
+        )
+        .join("");
+
+      detailScreen.innerHTML = `
+        &lt;div class="detail-header"&gt;
+          &lt;div class="detail-title"&gt;
+            &lt;h2&gt;#${bird.id} ${bird.name}&lt;/h2&gt;
+            &lt;div class="detail-sci"&gt;${bird.sciName}&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;button class="cry-btn" id="speakBtn"&gt;🔊 圖鑑語音&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class="sprite-box"&gt;${bird.emoji}&lt;/div&gt;
+        &lt;div class="badges"&gt;${badgesHtml}&lt;/div&gt;
+        &lt;div class="dex-entry"&gt;
+          &lt;strong&gt;棲息環境：&lt;/strong&gt;${bird.habitat}&lt;br /&gt;&lt;br /&gt;
+          ${bird.desc}
+        &lt;/div&gt;
+        &lt;div class="stats-list"&gt;${statsHtml}&lt;/div&gt;
+      `;
+
+      document.getElementById("speakBtn").addEventListener("click", () =&gt; {
+        speakDexEntry(bird.cryText);
+      });
+    }
+
+    // 渲染圖鑑卡片列表
+    function renderList() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const selectedType = typeFilter.value;
+
+      const filtered = birdsData.filter((bird) =&gt; {
+        const matchKeyword =
+          bird.name.toLowerCase().includes(keyword) ||
+          bird.id.includes(keyword) ||
+          bird.sciName.toLowerCase().includes(keyword);
+        const matchType =
+          selectedType === "all" ||
+          bird.types.some((t) =&gt; t.key === selectedType);
+        return matchKeyword &amp;&amp; matchType;
+      });
+
+      birdGrid.innerHTML = filtered
+        .map(
+          (bird) =&gt; `
+          &lt;div class="bird-card ${bird.id === selectedId ? "active" : ""}" data-id="${bird.id}"&gt;
+            &lt;div class="bird-no"&gt;No.${bird.id}&lt;/div&gt;
+            &lt;div class="bird-emoji"&gt;${bird.emoji}&lt;/div&gt;
+            &lt;div class="bird-name"&gt;${bird.name}&lt;/div&gt;
+          &lt;/div&gt;
+        `
+        )
+        .join("");
+
+      document.querySelectorAll(".bird-card").forEach((card) =&gt; {
+        card.addEventListener("click", () =&gt; {
+          selectedId = card.dataset.id;
+          const targetBird = birdsData.find((b) =&gt; b.id === selectedId);
+          if (targetBird) {
+            renderDetail(targetBird);
+            renderList();
+          }
+        });
+      });
+    }
+
+    searchInput.addEventListener("input", renderList);
+    typeFilter.addEventListener("change", renderList);
+
+    // 初始化
+    renderDetail(birdsData[0]);
+    renderList();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
