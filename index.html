@@ -114,29 +114,112 @@
             --dex-red-dark: #8b0000;
             --dex-bg: #e8f5e9;
             --text-main: #212121;
+            --silhouette-color: #000;
         }
+
         body {
-            font-family: sans-serif;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
             background-color: var(--dex-bg);
             color: var(--text-main);
             margin: 0;
             padding: 20px;
         }
+
         header {
-            background: var(--dex-red);
+            background-color: var(--dex-red);
             color: white;
             padding: 20px;
             text-align: center;
             border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        main {
+            max-width: 800px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .bird-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .bird-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .bird-image {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 10px;
+            background-color: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .bird-image img, .bird-image .silhouette-icon {
+            max-width: 80%;
+            max-height: 80%;
+            transition: filter 0.3s;
+        }
+
+        /* 未解鎖樣式：剪影 */
+        .bird-card.silhouette .bird-image img {
+            filter: brightness(0);
+        }
+
+        /* 已解鎖樣式：彩色 */
+        .bird-card.unlocked .bird-image img {
+            filter: none;
+        }
+
+        .bird-name {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .bird-number {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 4px;
         }
     </style>
 </head>
 <body>
+
     <header>
-        <h1>AvianDex - 生態圖鑑</h1>
+        <h1>AvianDex - 寶可夢風格鳥類生態圖鑑</h1>
     </header>
+
     <main>
-        <p>歡迎進入鳥類生態圖鑑。請選擇觀察區域或查詢鳥種。</p>
+        <!-- 模擬圖鑑卡片：第一隻已解鎖，第二隻為未解鎖剪影 -->
+        <div class="bird-card unlocked" onclick="this.classList.toggle('silhouette'); this.classList.toggle('unlocked');">
+            <div class="bird-image">
+                <img src="https://via.placeholder.com/120?text=雀" alt="領角鴞">
+            </div>
+            <div class="bird-number">#001</div>
+            <div class="bird-name">領角鴞</div>
+        </div>
+
+        <div class="bird-card silhouette" onclick="this.classList.toggle('silhouette'); this.classList.toggle('unlocked');">
+            <div class="bird-image">
+                <img src="https://via.placeholder.com/120?text=雀" alt="台灣藍鵲">
+            </div>
+            <div class="bird-number">#002</div>
+            <div class="bird-name">台灣藍鵲</div>
+        </div>
     </main>
+
 </body>
 </html>
