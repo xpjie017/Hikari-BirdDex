@@ -1,4 +1,3 @@
-<!DOCTYPE html> <html lang="zh-HK"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Hikari-BirdDex | 生態鳥類圖鑑</title> <style> body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #12161A; color: #EAEFF5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; text-align: center; padding: 20px; } .container { max-width: 600px; background: #1E242B; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); } h1 { color: #E5A93C; margin-bottom: 10px; } p { color: #8E9BAE; line-height: 1.6; } .badge { display: inline-block; background: #2A323D; color: #E5A93C; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; margin-top: 15px; } </style> </head> <body> <div class="container"> <h1>Hikari-BirdDex</h1> <p>生態鳥類圖鑑系統建設中。地圖導航與圖鑑卡片功能即將開放，敬請期待！</p> <div class="badge">網站已連線運作中</div> </div> </body> </html>
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
@@ -39,9 +38,9 @@
             <div class="subtitle">馬來西亞生態鳥類圖鑑 & 賞鳥熱點地圖</div>
         </div>
         <div class="filter-bar">
-            <button class="filter-btn active" onclick="filterRegion('all', this)">全部熱點 (6)</button>
-            <button class="filter-btn" onclick="filterRegion('peninsular', this)">西馬半島</button>
-            <button class="filter-btn" onclick="filterRegion('borneo', this)">東馬婆羅洲</button>
+            <button class="filter-btn active" onclick="filterM('all', this)">全部熱點 (6)</button>
+            <button class="filter-btn" onclick="filterM('peninsular', this)">西馬半島</button>
+            <button class="filter-btn" onclick="filterM('borneo', this)">東馬婆羅洲</button>
         </div>
     </header>
     <div class="main-layout">
@@ -62,7 +61,7 @@
             { id: "MY-SWK-01", name: "峇哥國家公園 (Bako National Park)", region: "borneo", state: "砂拉越 Sarawak", biome: "海岸紅樹林與荒原林", lat: 1.7067, lng: 110.4663, speciesCount: "190+ 種", bestSeason: "10月 – 3月", keyBirds: ["黃嘴白鷺", "赤翡翠", "白腹海鵰", "紅頸咬鵑"] }
         ];
 
-        const map = L.map("map").setView([4.2105, 108.9758], 6);
+        let map = L.map("map").setView([4.2105, 108.9758], 6);
         L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
             attribution: "&copy; OpenStreetMap &copy; CARTO",
             maxZoom: 18
@@ -70,27 +69,23 @@
 
         let markers = [];
         function renderSpots(region) {
-            markers.forEach(m => map.removeLayer(m));
+            markers.forEach(function(m) { map.removeLayer(m); });
             markers = [];
-            const listEl = document.getElementById("spot-list");
+            let listEl = document.getElementById("spot-list");
             listEl.innerHTML = "";
 
-            const filtered = region === "all" ? hotspots : hotspots.filter(h => h.region === region);
-            filtered.forEach(spot => {
-                const tagsHtml = spot.keyBirds.map(b => <span class="tag">${b}</span>).join("");
-                const popupHtml = <div style="min-width:210px;"><strong style="color:#E5A93C;font-size:14px;">${spot.name}</strong><br/><span style="font-size:12px;color:#8E9BAE;">${spot.state} ・ ${spot.biome}</span><br/><p style="font-size:12px;margin:6px 0;">記錄鳥種：${spot.speciesCount}<br/>最佳季節：${spot.bestSeason}</p><div>${tagsHtml}</div></div>;
+            let filtered = region === "all" ? hotspots : hotspots.filter(function(h) { return h.region === region; });
+            filtered.forEach(function(spot) {
+                let tagsHtml = spot.keyBirds.map(function(b) { return '<span class="tag">' + b + '</span>'; }).join("");
+                let popupHtml = '<div style="min-width:210px;"><strong style="color:#E5A93C;font-size:14px;">' + spot.name + '</strong><br/><span style="font-size:12px;color:#8E9BAE;">' + spot.state + ' ・ ' + spot.biome + '</span><br/><p style="font-size:12px;margin:6px 0;">記錄鳥種：' + spot.speciesCount + '<br/>最佳季節：' + spot.bestSeason + '</p><div>' + tagsHtml + '</div></div>';
                 
-                const marker = L.marker([spot.lat, spot.lng]).addTo(map).bindPopup(popupHtml);
+                let marker = L.marker([spot.lat, spot.lng]).addTo(map).bindPopup(popupHtml);
                 markers.push(marker);
 
-                const card = document.createElement("div");
+                let card = document.createElement("div");
                 card.className = "spot-card";
-                card.innerHTML = `
-                    <div class="spot-title">${spot.name}</div>
-                    <div class="spot-meta">${spot.state} ・ ${spot.biome} ・ ${spot.speciesCount}</div>
-                    <div>${tagsHtml}</div>
-                `;
-                card.onclick = () => {
+                card.innerHTML = '<div class="spot-title">' + spot.name + '</div><div class="spot-meta">' + spot.state + ' ・ ' + spot.biome + ' ・ ' + spot.speciesCount + '</div><div>' + tagsHtml + '</div>';
+                card.onclick = function() {
                     map.flyTo([spot.lat, spot.lng], 11);
                     marker.openPopup();
                 };
@@ -98,8 +93,8 @@
             });
         }
 
-        function filterRegion(region, btn) {
-            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        function filterM(region, btn) {
+            document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });
             btn.classList.add("active");
             renderSpots(region);
             if (region === "peninsular") map.flyTo([4.2, 102.2], 7);
